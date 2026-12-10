@@ -871,3 +871,21 @@ if (document.readyState === "loading") {
 } else {
     loadCareerRecommendations();
 }
+// CareerFit Logout
+
+const logoutLink = document.getElementById("logoutLink");
+
+if (logoutLink) {
+
+    logoutLink.addEventListener("click", function(event) {
+
+        event.preventDefault();
+
+        localStorage.removeItem("studentEmail");
+        localStorage.removeItem("studentName");
+
+        window.location.href = "/login.html";
+
+    });
+
+}
