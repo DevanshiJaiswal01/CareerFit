@@ -79,7 +79,7 @@ await using (var connection = new SqliteConnection(connectionString))
     
 
 // Test API
-app.MapGet("/", () => "CareerFit API is running!");
+app.MapGet("/health", () => "CareerFit API is running!");
 
 // Student Registration
 app.MapPost("/api/auth/register", async (RegisterRequest request) =>
@@ -163,10 +163,13 @@ app.MapPost("/api/auth/login", async (LoginRequest request) =>
 
     await using var reader = await command.ExecuteReaderAsync();
 
-    if (!await reader.ReadAsync())
-    {
-        return Results.Unauthorized();
-    }
+   if (!await reader.ReadAsync())
+{
+    return Results.Json(
+        new { message = "Invalid email or password." },
+        statusCode: 401
+    );
+}
 
     string name = reader.GetString(0);
     byte[] salt = reader.GetFieldValue<byte[]>(1);
@@ -178,11 +181,14 @@ app.MapPost("/api/auth/login", async (LoginRequest request) =>
         100000,
         HashAlgorithmName.SHA256,
         32);
-
-    if (!CryptographicOperations.FixedTimeEquals(savedHash, enteredHash))
-    {
-        return Results.Unauthorized();
-    }
+if (!CryptographicOperations.FixedTimeEquals(savedHash, enteredHash))
+{
+    return Results.Json(
+        new { message = "Invalid email or password." },
+        statusCode: 401
+    );
+}
+    
 
     return Results.Ok(new
     {

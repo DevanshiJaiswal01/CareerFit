@@ -18,39 +18,30 @@
         <p class="auth-subtitle">
             Login to continue your career journey
         </p>
+<form id="loginForm">
 
-        <form id="loginForm">
-
-            <div class="form-group">
-                <label>Email</label>
-                <input type="email" id="loginEmail"
-                       placeholder="Enter your email" required>
-            </div>
-
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="loginPassword"
-                       placeholder="Enter your password" required>
-            </div>
-
-            <button type="submit"
-                    class="primary-button full-button">
-                Login
-            </button>
-
-        </form>
-
-        <p id="loginMessage"></p>
-
-        <p class="auth-footer">
-            Don't have an account?
-            <a href="register.html">Create Account</a>
-        </p>
-
+    <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail"
+               placeholder="Enter your email" required>
     </div>
-</div>
 
-<script src="script.js"></script>
+    <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword"
+               placeholder="Enter your password" required>
+    </div>
 
-</body>
-</html>
+    <p id="loginMessage"
+       style="display:block;"
+       aria-live="polite">
+    </p>
+
+    <button type="submit"
+            class="primary-button full-button">
+        Login
+    </button>
+
+</form>
+
+<script src="/script.js" defer></script>

@@ -1,4 +1,12 @@
+// Common message display function
+function showMessage(element, message, color = "red") {
+    if (!element) return;
 
+    element.textContent = message;
+    element.style.color = color;
+    element.style.display = "block";
+    element.style.visibility = "visible";
+}
 // CareerFit API Configuration
 
 const API_BASE_URL =
@@ -59,25 +67,9 @@ registerForm.addEventListener("submit", function(event) {
     window.location.href = "login.html";
 
 });
-
-
 }
 
-/* =========================
-LOGIN
-========================= */
 
-const loginForm = document.getElementById("loginForm");
-
-if (loginForm) {
-
-
-
-
-
-
-
-}
 /* =========================
 SKILL ASSESSMENT
 ========================= */
@@ -96,582 +88,308 @@ if (skillForm) {
 MY INTERESTS
 ========================= */
 
+/* =====================================
+   CAREERFIT - SAVE STUDENT INTERESTS
+===================================== */
+
 const interestForm =
-document.getElementById("interestForm");
+    document.getElementById("interestForm");
 
 if (interestForm) {
 
-// Load previously selected interests
+    const email = localStorage.getItem("studentEmail");
 
-const savedInterests =
-    JSON.parse(
-        localStorage.getItem("careerInterests")
-    ) || [];
+    const message =
+        document.getElementById("interestError");
 
+    const countDisplay =
+        document.getElementById("interestSelectionCount");
 
-// Automatically check saved interests
+    const limitMessage =
+        document.getElementById("interestLimitMessage");
 
-const checkboxes =
-    document.querySelectorAll(
-        'input[name="interest"]'
+    const checkboxes = Array.from(
+        interestForm.querySelectorAll('input[name="interest"]')
     );
 
+    const MAX_INTERESTS = 5;
 
-checkboxes.forEach(function(checkbox) {
+    // Restore previous browser selections
+    const savedInterests = JSON.parse(
+        localStorage.getItem("careerInterests") || "[]"
+    );
 
-    if (savedInterests.includes(checkbox.value)) {
+    checkboxes.forEach(checkbox => {
+        checkbox.checked =
+            savedInterests.includes(checkbox.value);
+    });
 
-        checkbox.checked = true;
+    function updateCount() {
+        const count = checkboxes.filter(
+            checkbox => checkbox.checked
+        ).length;
 
+        if (countDisplay) {
+            countDisplay.textContent =
+                `${count} of 5 interests selected`;
+        }
     }
 
-});
+    updateCount();
 
+    // Limit selection to five interests
+    checkboxes.forEach(checkbox => {
 
-// Save interests
+        checkbox.addEventListener("change", function () {
 
-interestForm.addEventListener(
-    "submit",
-    function(event) {
+            const count = checkboxes.filter(
+                item => item.checked
+            ).length;
 
-        event.preventDefault();
+            if (count > MAX_INTERESTS) {
 
+                checkbox.checked = false;
 
-        const selected =
-            document.querySelectorAll(
-                'input[name="interest"]:checked'
-            );
+                showMessage(
+                    limitMessage,
+                    "You can select a maximum of 5 interests."
+                );
 
+            } else if (limitMessage) {
+                limitMessage.textContent = "";
+            }
 
-        const error =
-            document.getElementById("interestError");
-
-
-        if (selected.length === 0) {
-
-            error.textContent =
-                "Please select at least one interest.";
-
-            return;
-
-        }
-
-
-        const interests = [];
-
-
-        selected.forEach(function(item) {
-
-            interests.push(item.value);
+            updateCount();
 
         });
 
-
-        // Save to browser
-
-        localStorage.setItem(
-            "careerInterests",
-            JSON.stringify(interests)
-        );
-
-
-        error.textContent = "";
-
-
-        alert(
-            "Your interests have been saved successfully!"
-        );
-
-
-        // Stay on My Interests page
-
     });
 
-
-}
-
-
-      
-
-/* =========================
-RECOMMENDATION PAGE
-========================= */
-
-/* =========================
-CAREER RECOMMENDATION
-========================= */
-
-const careerName =
-document.getElementById("careerName");
-
-if (careerName) {
-
-
-// Get saved skills
-
-const python =
-    Number(localStorage.getItem("python")) || 0;
-
-const csharp =
-    Number(localStorage.getItem("csharp")) || 0;
-
-const sql =
-    Number(localStorage.getItem("sql")) || 0;
-
-const html =
-    Number(localStorage.getItem("html")) || 0;
-
-const javascript =
-    Number(localStorage.getItem("javascript")) || 0;
-
-const communication =
-    Number(localStorage.getItem("communication")) || 0;
-
-const problemSolving =
-    Number(localStorage.getItem("problemSolving")) || 0;
-
-
-// Get interests
-
-const savedInterests =
-    JSON.parse(
-        localStorage.getItem("careerInterests")
-    ) || [];
-
-
-/*
-   Calculate career scores
-*/
-
-
-// Data Analyst
-
-const dataAnalystScore =
-    (
-        python +
-        sql +
-        communication
-    ) / 15 * 100;
-
-
-// Software Developer
-
-const softwareDeveloperScore =
-    (
-        csharp +
-        sql +
-        problemSolving
-    ) / 15 * 100;
-
-
-// Web Developer
-
-const webDeveloperScore =
-    (
-        html +
-        javascript +
-        communication
-    ) / 15 * 100;
-
-
-// AI
-
-const aiScore =
-    (
-        python +
-        problemSolving +
-        sql
-    ) / 15 * 100;
-
-
-/*
-   Interest bonus
-*/
-
-let finalDataScore =
-    dataAnalystScore;
-
-let finalSoftwareScore =
-    softwareDeveloperScore;
-
-let finalWebScore =
-    webDeveloperScore;
-
-let finalAIScore =
-    aiScore;
-
-
-if (savedInterests.includes("Data Analysis")) {
-
-    finalDataScore += 10;
-
-}
-
-
-if (savedInterests.includes("Software Development")) {
-
-    finalSoftwareScore += 10;
-
-}
-
-
-if (savedInterests.includes("Web Development")) {
-
-    finalWebScore += 10;
-
-}
-
-
-if (savedInterests.includes("Artificial Intelligence")) {
-
-    finalAIScore += 10;
-
-}
-
-
-/*
-   Find highest score
-*/
-
-const careers = [
-
-    {
-        name: "Data Analyst",
-        score: finalDataScore
-    },
-
-    {
-        name: "Software Developer",
-        score: finalSoftwareScore
-    },
-
-    {
-        name: "Web Developer",
-        score: finalWebScore
-    },
-
-    {
-        name: "AI Engineer",
-        score: finalAIScore
-    }
-
-];
-
-
-careers.sort(
-    (a, b) => b.score - a.score
-);
-
-
-const bestCareer = careers[0];
-
-
-/*
-   Display result
-*/
-
-document.getElementById("careerName")
-    .textContent = bestCareer.name;
-
-
-document.getElementById("matchScore")
-    .textContent =
-    Math.min(
-        Math.round(bestCareer.score),
-        100
-    ) + "%";
-
-
-/*
-   Strong skills
-*/
-
-const skills = [
-
-    {
-        name: "Python",
-        value: python
-    },
-
-    {
-        name: "C#",
-        value: csharp
-    },
-
-    {
-        name: "SQL",
-        value: sql
-    },
-
-    {
-        name: "HTML/CSS",
-        value: html
-    },
-
-    {
-        name: "JavaScript",
-        value: javascript
-    },
-
-    {
-        name: "Communication",
-        value: communication
-    },
-
-    {
-        name: "Problem Solving",
-        value: problemSolving
-    }
-
-];
-
-
-const strongSkills =
-    skills.filter(
-        skill => skill.value >= 4
-    );
-
-
-const weakSkills =
-    skills.filter(
-        skill => skill.value < 4
-    );
-
-
-const strongContainer =
-    document.getElementById("strongSkills");
-
-
-const weakContainer =
-    document.getElementById("weakSkills");
-
-
-strongContainer.innerHTML =
-    strongSkills.length > 0
-    ? strongSkills.map(
-        skill =>
-            `<span class="skill-tag">
-                ✓ ${skill.name}
-            </span>`
-      ).join("")
-    : "<p>No strong skills found yet.";
-
-
-weakContainer.innerHTML =
-    weakSkills.length > 0
-    ? weakSkills.map(
-        skill =>
-            `<span class="weak-tag">
-                ⚠ ${skill.name}
-            </span>`
-      ).join("")
-    : "<p>Great! Your skills are well balanced.";
-
-
-/*
-   Display interests
-*/
-
-const interestContainer =
-    document.getElementById("userInterests");
-
-
-if (savedInterests.length > 0) {
-
-    interestContainer.innerHTML =
-        savedInterests.map(
-            interest =>
-                `<span class="interest-tag">
-                    ❤️ ${interest}
-                </span>`
-        ).join("");
-
-} else {
-
-    interestContainer.innerHTML =
-        "<p>No interests selected.</p>";
-
-}
-
-
-}
-
-/* Dashboard button */
-
-function goToDashboard() {
-
-
-window.location.href =
-    "dashboard.html";
-
-
-}
-
-
-// CareerFit Registration
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    const registerForm = document.getElementById("registerForm");
-
-    if (!registerForm) return;
-
-    registerForm.addEventListener("submit", async function (event) {
+    // Save interests to database
+    interestForm.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
-      const name = document.getElementById("name").value.trim();
-const email = document.getElementById("email").value.trim().toLowerCase();
-const password = document.getElementById("password").value;
+        if (!email) {
+            showMessage(message, "Please login again.");
+            return;
+        }
 
-const message = document.getElementById("registerMessage");
+        const interests = checkboxes
+            .filter(checkbox => checkbox.checked)
+            .map(checkbox => checkbox.value);
 
-// Check empty fields
-if (!name || !email || !password) {
-    message.style.color = "red";
-    message.textContent = "Please fill all required fields.";
-    return;
-}
+        if (interests.length === 0) {
+            showMessage(message, "Please select at least one interest.");
+            return;
+        }
 
-// Check email format
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (interests.length > MAX_INTERESTS) {
+            showMessage(message, "Select a maximum of 5 interests.");
+            return;
+        }
 
-if (!emailPattern.test(email)) {
-    message.style.color = "red";
-    message.textContent = "Please enter a valid email address.";
-    return;
-}
-
-        message.textContent = "Creating your account...";
+        showMessage(message, "Saving your interests...", "orange");
 
         try {
 
             const response = await fetch(
-               `${API_BASE_URL}/api/auth/register`
+                `${API_BASE_URL}/api/interests`,
                 {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        name: name,
                         email: email,
-                        password: password
+                        interests: interests
                     })
                 }
             );
 
-            const result = await response.json();
-           // alert("Database saved email: " + result.savedEmail);
-           //alert(JSON.stringify(result));
+            const responseText = await response.text();
 
-            if (!response.ok) {
-                message.style.color = "red";
-                message.textContent = result.message || "Registration failed.";
-                return;
+            let result = {};
+
+            if (responseText.trim()) {
+                try {
+                    result = JSON.parse(responseText);
+                } catch {
+                    result = { message: responseText };
+                }
             }
 
-            message.style.color = "green";
-            message.textContent = "Registration successful!";
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Unable to save interests."
+                );
+            }
 
-            registerForm.reset();
+            // Update browser storage after database success
+            localStorage.setItem(
+                "careerInterests",
+                JSON.stringify(interests)
+            );
+
+            showMessage(
+                message,
+                "Interests saved successfully!",
+                "green"
+            );
 
         } catch (error) {
 
-            message.style.color = "red";
-            message.textContent = "Cannot connect to CareerFit server.";
+            showMessage(message, error.message);
+            console.error("Interest saving error:", error);
 
-            console.error(error);
         }
 
     });
 
-});
+}
 
-// CareerFit Login
+
+/* =========================
+CAREER RECOMMENDATION
+========================= */
+
+/* Dashboard button */
+
+function goToDashboard() {
+
+window.location.href =
+    "dashboard.html";
+}
+
+/* =====================================
+   CAREERFIT REGISTRATION
+===================================== */
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
 
-    if (!loginForm) return;
+    if (registerForm) {
+
+        registerForm.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim().toLowerCase();
+            const password = document.getElementById("password").value;
+
+            const message = document.getElementById("registerMessage");
+
+            if (!name || !email || !password) {
+                showMessage(message, "Please fill all required fields.");
+                return;
+            }
+
+            try {
+
+                showMessage(message, "Creating your account...", "orange");
+
+                const response = await fetch(
+                    `${API_BASE_URL}/api/auth/register`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            name: name,
+                            email: email,
+                            password: password
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || "Registration failed.");
+                }
+
+                showMessage(message, "Registration successful! Please login.", "green");
+
+                registerForm.reset();
+
+            } catch (error) {
+
+                showMessage(message, error.message);
+                console.error("Registration error:", error);
+
+            }
+
+        });
+
+    }
+});
+
+
+const loginForm = document.getElementById("loginForm");
+
+if (loginForm) {
+
+    const message = document.getElementById("loginMessage");
 
     loginForm.addEventListener("submit", async function (event) {
 
         event.preventDefault();
 
-        
-const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-const password = document.getElementById("loginPassword").value;
-const message = document.getElementById("loginMessage");
+        const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+        const password = document.getElementById("loginPassword").value;
 
-// Check empty fields
-if (!email || !password) {
-    message.style.color = "red";
-    message.textContent = "Please enter your email and password.";
-    return;
-}
+        message.style.display = "block";
 
-// Check email format
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-if (!emailPattern.test(email)) {
-    message.style.color = "red";
-    message.textContent = "Please enter a valid email address.";
-    return;
-}
-
-message.textContent = "Checking login details...";
+        message.textContent = "Checking login...";
+        message.style.color = "orange";
 
         try {
-
             const response = await fetch(
-               ${API_BASE_URL}/api/auth/login
+                `${API_BASE_URL}/api/auth/login`,
+                {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
                     },
-                    body: JSON.stringify({
-                        email: email,
-                        password: password
-                    })
+                    body: JSON.stringify({ email, password })
                 }
             );
 
-            if (response.status === 401) {
-                message.style.color = "red";
-                message.textContent = "Invalid email or password.";
-                return;
-            }
-
-            const result = await response.json();
+            const text = await response.text();
+            const result = text ? JSON.parse(text) : {};
 
             if (!response.ok) {
-                message.style.color = "red";
-                message.textContent = "Login failed.";
-                return;
+                throw new Error(result.message || "Login failed.");
             }
 
-            localStorage.setItem("studentName", result.studentName);
-         localStorage.setItem("studentEmail", email);
+            if (!text) {
+                throw new Error("Server returned an empty response.");
+            }
 
+            localStorage.setItem("studentEmail", email);
+            localStorage.setItem(
+                "studentName",
+                result.studentName || result.name || ""
+            );
+
+            message.textContent = "Login successful! Opening Dashboard...";
             message.style.color = "green";
-            message.textContent = "Login successful!";
 
-            setTimeout(function () {
-                window.location.href = "dashboard.html";
-            }, 1000);
+            setTimeout(() => {
+                window.location.href = "/dashboard.html";
+            }, 2000);
 
         } catch (error) {
-
+            message.textContent = error.message;
             message.style.color = "red";
-            message.textContent = "Cannot connect to CareerFit server.";
-
             console.error(error);
         }
 
     });
-});
+}
 
 // CareerFit Skill Assessment
 
@@ -726,17 +444,18 @@ Object.assign(message.style, {
 //console.log("Email sent with skills:", skills.email);
         message.textContent = "Saving your skills...";
 
-        try {
-            const response = await fetch(
-                `${API_BASE_URL}/api/skills`
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify(skills)
-                }
-            );
+try {
+    const response = await fetch(
+        `${API_BASE_URL}/api/skills`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(skills)
+        }
+    );
+
 
             const result = await response.json();
             //alert(JSON.stringify(result));
@@ -760,125 +479,12 @@ message.textContent = "Skills saved successfully!";
 }
 
     });
-
 });
 
 
 
-document.addEventListener("DOMContentLoaded", async function () {
 
-    const careerName = document.getElementById("careerName");
-
-    if (!careerName) return;
-
-    const email = localStorage.getItem("studentEmail");
-    console.log("Email used for recommendations:", email);
-    const matchScore = document.getElementById("matchScore");
-
-    if (!email) {
-        careerName.textContent = "Please login again";
-        return;
-    }
-
-    try {
-
-        const response = await fetch(
-            `${API_BASE_URL}/api/recommendations?email=` +
-            encodeURIComponent(email)
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            careerName.textContent =
-                result.message || "Unable to generate recommendations.";
-            return;
-        }
-
-        const recommendations = result.recommendations;
-
-        if (!recommendations || recommendations.length === 0) {
-            careerName.textContent = "No recommendations found";
-            return;
-        }
-
-        // Display the best career match
-        const bestCareer = recommendations[0];
-
-        careerName.textContent = bestCareer.career;
-        matchScore.textContent =
-            bestCareer.matchPercentage + "%";
-
-        // Display skills and interests
-        function showItems(id, items, emptyMessage) {
-
-            const container = document.getElementById(id);
-
-            if (!container) return;
-
-            container.replaceChildren();
-
-            if (!items || items.length === 0) {
-                container.textContent = emptyMessage;
-                return;
-            }
-
-            items.forEach(item => {
-                const span = document.createElement("span");
-                span.textContent = item;
-                container.appendChild(span);
-            });
-        }
-
-        showItems("strongSkills", result.strongSkills,
-            "No strong skills identified yet.");
-
-        showItems("weakSkills", result.weakSkills,
-            "No skills to improve identified.");
-
-        showItems("userInterests", result.interests,
-            "No interests selected.");
-
-        // Display other career recommendations
-        const otherCareerList =
-            document.getElementById("otherCareerList");
-
-        if (otherCareerList) {
-
-            otherCareerList.replaceChildren();
-
-            recommendations.slice(1).forEach(career => {
-
-                
-const card = document.createElement("div");
-card.className = "career-option-card";
-
-const heading = document.createElement("h4");
-heading.textContent = career.career;
-
-const description = document.createElement("p");
-description.textContent = career.description;
-
-const percentage = document.createElement("p");
-percentage.className = "career-match";
-percentage.textContent =
-    "Match: " + career.matchPercentage + "%";
-
-card.append(heading, description, percentage);
-otherCareerList.appendChild(card);
-
-
-            });
-        }
-
-    } catch (error) {
-
-        careerName.textContent = "Unable to connect to server.";
-        console.error(error);
-
-    }
-
-});
+                                     
 
 // CareerFit Profile
 
@@ -994,6 +600,274 @@ if (
         }
 
     });
-
-
 });
+
+/* =====================================
+   CAREERFIT LOGIN - FINAL VERSION
+===================================== */
+
+function initializeCareerFitLogin() {
+
+    const loginForm = document.getElementById("loginForm");
+
+    if (!loginForm || loginForm.dataset.loginReady === "true") {
+        return;
+    }
+
+    loginForm.dataset.loginReady = "true";
+
+    const message = document.getElementById("loginMessage");
+
+    function displayLoginMessage(text, color) {
+        if (!message) return;
+
+        message.textContent = text;
+        message.style.color = color;
+        message.style.display = "block";
+        message.style.visibility = "visible";
+    }
+
+    loginForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const email =
+            document.getElementById("loginEmail").value.trim().toLowerCase();
+
+        const password =
+            document.getElementById("loginPassword").value;
+
+        if (!email || !password) {
+            displayLoginMessage(
+                "Please enter your email and password.",
+                "red"
+            );
+            return;
+        }
+
+        const button =
+            loginForm.querySelector('button[type="submit"]');
+
+        if (button) button.disabled = true;
+
+        displayLoginMessage("Checking login details...", "orange");
+
+        try {
+
+            const response = await fetch(
+                `${API_BASE_URL}/api/auth/login`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        password: password
+                    })
+                }
+            );
+
+            const responseText = await response.text();
+
+            let result = {};
+
+            if (responseText.trim()) {
+                try {
+                    result = JSON.parse(responseText);
+                } catch {
+                    throw new Error("Invalid response from server.");
+                }
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Invalid email or password."
+                );
+            }
+
+            if (!responseText.trim()) {
+                throw new Error(
+                    "Server returned an empty login response."
+                );
+            }
+
+            localStorage.setItem("studentEmail", email);
+
+            localStorage.setItem(
+                "studentName",
+                result.studentName || result.name || ""
+            );
+
+            displayLoginMessage(
+                "Login successful! Opening your dashboard...",
+                "green"
+            );
+
+            setTimeout(function() {
+                window.location.href = "/dashboard.html";
+            }, 2000);
+
+        } catch (error) {
+
+            displayLoginMessage(error.message, "red");
+
+            console.error("CareerFit Login Error:", error);
+
+        } finally {
+
+            if (button) button.disabled = false;
+
+        }
+
+    });
+
+    console.log("CareerFit Login ready.");
+
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeCareerFitLogin,
+        { once: true }
+    );
+} else {
+    initializeCareerFitLogin();
+}
+
+/* =====================================
+   CAREERFIT CAREER RECOMMENDATIONS
+===================================== */
+
+async function loadCareerRecommendations() {
+
+    const careerName = document.getElementById("careerName");
+
+    if (!careerName) return;
+
+    const email = localStorage.getItem("studentEmail");
+    const matchScore = document.getElementById("matchScore");
+
+    if (!email) {
+        careerName.textContent = "Please login again.";
+        return;
+    }
+
+    careerName.textContent = "Generating recommendations...";
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/api/recommendations?email=` +
+            encodeURIComponent(email)
+        );
+
+        const responseText = await response.text();
+        const result = responseText ? JSON.parse(responseText) : {};
+
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to load recommendations.");
+        }
+
+        const recommendations = result.recommendations || [];
+
+        console.log("Career recommendations:", recommendations);
+
+        if (recommendations.length === 0) {
+            careerName.textContent = "No recommendations found.";
+            return;
+        }
+
+        // Best career match
+        const bestCareer = recommendations[0];
+
+        careerName.textContent = bestCareer.career;
+
+        if (matchScore) {
+            matchScore.textContent = bestCareer.matchPercentage + "%";
+        }
+
+        // Display skills and interests
+        function showItems(id, items, emptyMessage) {
+
+            const container = document.getElementById(id);
+
+            if (!container) return;
+
+            container.replaceChildren();
+
+            if (!Array.isArray(items) || items.length === 0) {
+                container.textContent = emptyMessage;
+                return;
+            }
+
+            items.forEach(item => {
+                const span = document.createElement("span");
+                span.textContent = item;
+                container.appendChild(span);
+            });
+        }
+
+        showItems("strongSkills", result.strongSkills,
+            "No strong skills found yet.");
+
+        showItems("weakSkills", result.weakSkills,
+            "No skills to improve yet.");
+
+        showItems("userInterests", result.interests,
+            "No interests selected.");
+
+        // Display alternative careers
+        const otherCareerList =
+            document.getElementById("otherCareerList");
+
+        if (otherCareerList) {
+
+            otherCareerList.replaceChildren();
+
+            if (recommendations.length > 1) {
+
+                recommendations.slice(1).forEach(career => {
+
+                    const card = document.createElement("div");
+                    card.className = "career-option-card";
+
+                    const heading = document.createElement("h4");
+                    heading.textContent = career.career;
+
+                    const description = document.createElement("p");
+                    description.textContent = career.description || "";
+
+                    const percentage = document.createElement("p");
+                    percentage.textContent =
+                        "Match: " + career.matchPercentage + "%";
+
+                    card.append(heading, description, percentage);
+                    otherCareerList.appendChild(card);
+
+                });
+
+            } else {
+                otherCareerList.textContent =
+                    "No alternative career recommendations available.";
+            }
+        }
+
+    } catch (error) {
+
+        careerName.textContent = error.message;
+        console.error("Recommendation error:", error);
+
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        loadCareerRecommendations,
+        { once: true }
+    );
+} else {
+    loadCareerRecommendations();
+}
