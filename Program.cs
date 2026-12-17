@@ -44,17 +44,26 @@ await using (var connection = new SqliteConnection(connectionString))
             PasswordHash BLOB NOT NULL
         );
 
+
         CREATE TABLE IF NOT EXISTS StudentSkills (
             Email TEXT PRIMARY KEY,
-            Python INTEGER NOT NULL,
-            Csharp INTEGER NOT NULL,
-            Sql INTEGER NOT NULL,
-            Html INTEGER NOT NULL,
-            Javascript INTEGER NOT NULL,
-            Communication INTEGER NOT NULL,
-            ProblemSolving INTEGER NOT NULL,
+            Python INTEGER NOT NULL DEFAULT 0,
+            Csharp INTEGER NOT NULL DEFAULT 0,
+            Sql INTEGER NOT NULL DEFAULT 0,
+            Html INTEGER NOT NULL DEFAULT 0,
+            Javascript INTEGER NOT NULL DEFAULT 0,
+            Communication INTEGER NOT NULL DEFAULT 0,
+            ProblemSolving INTEGER NOT NULL DEFAULT 0,
+            Biology INTEGER NOT NULL DEFAULT 0,
+            Chemistry INTEGER NOT NULL DEFAULT 0,
+            Anatomy INTEGER NOT NULL DEFAULT 0,
+            PatientCare INTEGER NOT NULL DEFAULT 0,
+            Empathy INTEGER NOT NULL DEFAULT 0,
+            Observation INTEGER NOT NULL DEFAULT 0,
+            LabSkills INTEGER NOT NULL DEFAULT 0,
             UpdatedAt TEXT NOT NULL
         );
+
 
         CREATE TABLE IF NOT EXISTS StudentInterests (
             Email TEXT PRIMARY KEY,
@@ -68,11 +77,53 @@ await using (var connection = new SqliteConnection(connectionString))
             CGPA REAL,
             FOREIGN KEY (Email) REFERENCES Users(Email)
         );
+        
         """;
 
     
 
     await command.ExecuteNonQueryAsync();
+
+string[] medicalColumns =
+{
+    "Biology",
+    "Chemistry",
+    "Anatomy",
+    "PatientCare",
+    "Empathy",
+    "Observation",
+    "LabSkills"
+};
+
+foreach (var column in medicalColumns)
+{
+    var checkColumn = connection.CreateCommand();
+
+    checkColumn.CommandText =
+        $"PRAGMA table_info(StudentSkills)";
+
+    var existingColumns = new List<string>();
+
+    await using (var reader = await checkColumn.ExecuteReaderAsync())
+    {
+        while (await reader.ReadAsync())
+        {
+            existingColumns.Add(reader.GetString(1));
+        }
+    }
+
+    if (!existingColumns.Contains(column,
+        StringComparer.OrdinalIgnoreCase))
+    {
+        var alterCommand = connection.CreateCommand();
+
+        alterCommand.CommandText =
+            $"ALTER TABLE StudentSkills ADD COLUMN {column} INTEGER NOT NULL DEFAULT 0";
+
+        await alterCommand.ExecuteNonQueryAsync();
+    }
+}
+
 }
 
 
@@ -197,6 +248,7 @@ if (!CryptographicOperations.FixedTimeEquals(savedHash, enteredHash))
     });
 });
 
+
 app.MapPost("/api/skills", async (SkillRequest request) =>
 {
     if (string.IsNullOrWhiteSpace(request.Email))
@@ -206,34 +258,44 @@ app.MapPost("/api/skills", async (SkillRequest request) =>
     {
         request.Python, request.Csharp, request.Sql,
         request.Html, request.Javascript,
-        request.Communication, request.ProblemSolving
+        request.Communication, request.ProblemSolving,
+        request.Biology, request.Chemistry, request.Anatomy,
+        request.PatientCare, request.Empathy,
+        request.Observation, request.LabSkills
     };
 
     if (scores.Any(score => score < 1 || score > 5))
-        return Results.BadRequest(new { message = "Skill ratings must be between 1 and 5." });
+        return Results.BadRequest(new {
+            message = "All skill ratings must be between 1 and 5."
+        });
 
     await using var connection = new SqliteConnection(connectionString);
     await connection.OpenAsync();
 
     var check = connection.CreateCommand();
-   check.CommandText = "SELECT COUNT(*) FROM Users WHERE LOWER(TRIM(Email)) = $email";
-   // check.CommandText = "SELECT COUNT(*) FROM Users WHERE Email = $email";
-    check.Parameters.AddWithValue("$email", request.Email.Trim().ToLowerInvariant());
+    check.CommandText =
+        "SELECT COUNT(*) FROM Users WHERE LOWER(TRIM(Email)) = $email";
+    check.Parameters.AddWithValue(
+        "$email", request.Email.Trim().ToLowerInvariant());
 
     long userCount = Convert.ToInt64(await check.ExecuteScalarAsync());
 
     if (userCount == 0)
-        return Results.NotFound(new { message = "Student account not found. Please login again." });
+        return Results.NotFound(new {
+            message = "Student account not found. Please login again."
+        });
 
     var save = connection.CreateCommand();
 
     save.CommandText = """
         INSERT INTO StudentSkills
         (Email, Python, Csharp, Sql, Html, Javascript,
-         Communication, ProblemSolving, UpdatedAt)
+         Communication, ProblemSolving, Biology, Chemistry,
+         Anatomy, PatientCare, Empathy, Observation, LabSkills, UpdatedAt)
         VALUES
         ($email, $python, $csharp, $sql, $html, $javascript,
-         $communication, $problemSolving, $updatedAt)
+         $communication, $problemSolving, $biology, $chemistry,
+         $anatomy, $patientCare, $empathy, $observation, $labSkills, $updatedAt)
         ON CONFLICT(Email) DO UPDATE SET
             Python = excluded.Python,
             Csharp = excluded.Csharp,
@@ -242,6 +304,13 @@ app.MapPost("/api/skills", async (SkillRequest request) =>
             Javascript = excluded.Javascript,
             Communication = excluded.Communication,
             ProblemSolving = excluded.ProblemSolving,
+            Biology = excluded.Biology,
+            Chemistry = excluded.Chemistry,
+            Anatomy = excluded.Anatomy,
+            PatientCare = excluded.PatientCare,
+            Empathy = excluded.Empathy,
+            Observation = excluded.Observation,
+            LabSkills = excluded.LabSkills,
             UpdatedAt = excluded.UpdatedAt;
         """;
 
@@ -253,34 +322,21 @@ app.MapPost("/api/skills", async (SkillRequest request) =>
     save.Parameters.AddWithValue("$javascript", request.Javascript);
     save.Parameters.AddWithValue("$communication", request.Communication);
     save.Parameters.AddWithValue("$problemSolving", request.ProblemSolving);
+    save.Parameters.AddWithValue("$biology", request.Biology);
+    save.Parameters.AddWithValue("$chemistry", request.Chemistry);
+    save.Parameters.AddWithValue("$anatomy", request.Anatomy);
+    save.Parameters.AddWithValue("$patientCare", request.PatientCare);
+    save.Parameters.AddWithValue("$empathy", request.Empathy);
+    save.Parameters.AddWithValue("$observation", request.Observation);
+    save.Parameters.AddWithValue("$labSkills", request.LabSkills);
     save.Parameters.AddWithValue("$updatedAt", DateTime.UtcNow.ToString("O"));
 
-await save.ExecuteNonQueryAsync();
+    await save.ExecuteNonQueryAsync();
 
-var verify = connection.CreateCommand();
-
-verify.CommandText =
-    "SELECT Email FROM StudentSkills WHERE Email = $email";
-
-verify.Parameters.AddWithValue(
-    "$email",
-    request.Email.Trim().ToLowerInvariant()
-);
-
-var savedEmail = await verify.ExecuteScalarAsync();
-
-return Results.Ok(new
-{
-    message = "Skills saved successfully!",
-    savedEmail = savedEmail
+    return Results.Ok(new {
+        message = "Skills saved successfully!"
+    });
 });
-    //await save.ExecuteNonQueryAsync();
-
-    //return Results.Ok(new { message = "Skills saved successfully!" });
-});
-
-
-
 
 
 app.MapGet("/api/skills", async (string email) =>
@@ -302,7 +358,9 @@ app.MapGet("/api/skills", async (string email) =>
 
     command.CommandText = """
         SELECT Python, Csharp, Sql, Html, Javascript,
-               Communication, ProblemSolving
+               Communication, ProblemSolving,
+               Biology, Chemistry, Anatomy, PatientCare,
+               Empathy, Observation, LabSkills
         FROM StudentSkills
         WHERE LOWER(TRIM(Email)) = $email
         """;
@@ -325,9 +383,17 @@ app.MapGet("/api/skills", async (string email) =>
         html = reader.GetInt32(3),
         javascript = reader.GetInt32(4),
         communication = reader.GetInt32(5),
-        problemSolving = reader.GetInt32(6)
+        problemSolving = reader.GetInt32(6),
+        biology = reader.GetInt32(7),
+        chemistry = reader.GetInt32(8),
+        anatomy = reader.GetInt32(9),
+        patientCare = reader.GetInt32(10),
+        empathy = reader.GetInt32(11),
+        observation = reader.GetInt32(12),
+        labSkills = reader.GetInt32(13)
     });
 });
+
 
 app.MapPost("/api/interests", async (InterestRequest request) =>
 {
@@ -339,16 +405,31 @@ app.MapPost("/api/interests", async (InterestRequest request) =>
     if (interests == null || interests.Length == 0)
         return Results.BadRequest(new { message = "Please select at least one interest." });
 
-    string[] allowedInterests =
-    {
-        "Web Development",
-        "Data Analysis",
-        "Artificial Intelligence",
-        "Cyber Security",
-        "Software Development",
-        "Cloud Computing",
-        "Database Management"
-    };
+    
+    
+string[] allowedInterests =
+{
+    // Technology & IT
+    "Web Development",
+    "Data Analysis",
+    "Artificial Intelligence",
+    "Cyber Security",
+    "Software Development",
+    "Cloud Computing",
+    "Database Management",
+
+    // Medical & Healthcare
+    "Medicine & Clinical Practice",
+    "Nursing & Patient Care",
+    "Pharmacy",
+    "Medical Laboratory Technology",
+    "Physiotherapy",
+    "Radiology & Medical Imaging",
+    "Public Health",
+    "Dentistry"
+};
+
+    
 
     if (interests.Any(i => !allowedInterests.Contains(i)))
         return Results.BadRequest(new { message = "Invalid interest selected." });
@@ -447,16 +528,21 @@ app.MapGet("/api/recommendations", async (string email) =>
     // Get student skills
     var skillCommand = connection.CreateCommand();
 
-    skillCommand.CommandText = """
-        SELECT Python, Csharp, Sql, Html, Javascript,
-               Communication, ProblemSolving
-        FROM StudentSkills
-        WHERE Email = $email
-        """;
-
+  skillCommand.CommandText = """
+    SELECT Python, Csharp, Sql, Html, Javascript,
+           Communication, ProblemSolving,
+           Biology, Chemistry, Anatomy, PatientCare,
+           Empathy, Observation, LabSkills
+    FROM StudentSkills
+    WHERE Email = $email
+    """;
     skillCommand.Parameters.AddWithValue("$email", email);
 
-    int python, csharp, sql, html, javascript, communication, problemSolving;
+    int python, csharp, sql, html, javascript;
+int communication, problemSolving;
+
+int biology, chemistry, anatomy, patientCare;
+int empathy, observation, labSkills;
 
     await using (var reader = await skillCommand.ExecuteReaderAsync())
     {
@@ -473,6 +559,13 @@ app.MapGet("/api/recommendations", async (string email) =>
         javascript = reader.GetInt32(4);
         communication = reader.GetInt32(5);
         problemSolving = reader.GetInt32(6);
+        biology = reader.GetInt32(7);
+chemistry = reader.GetInt32(8);
+anatomy = reader.GetInt32(9);
+patientCare = reader.GetInt32(10);
+empathy = reader.GetInt32(11);
+observation = reader.GetInt32(12);
+labSkills = reader.GetInt32(13);
     }
 
     // Get student interests
@@ -547,7 +640,65 @@ app.MapGet("/api/recommendations", async (string email) =>
             Description = "Manage and maintain databases.",
             Interests = new[] { "Database Management" },
             Skills = new[] { sql, python, csharp, problemSolving }
+        },
+        // Medical & Healthcare Careers
+        new
+        {
+            Name = "Medical Doctor",
+            Description = "Provide medical diagnosis and treatment after the required medical education.",
+            Interests = new[] { "Medicine & Clinical Practice" },
+            Skills = new[] { biology, chemistry, anatomy, patientCare, empathy, observation }
+        },
+        new
+        {
+            Name = "Nurse",
+            Description = "Support patient care, treatment and recovery.",
+            Interests = new[] { "Nursing & Patient Care" },
+            Skills = new[] { patientCare, anatomy, empathy, communication, observation }
+        },
+        new
+        {
+            Name = "Pharmacist",
+            Description = "Work with medicines, drug information and pharmacy services.",
+            Interests = new[] { "Pharmacy" },
+            Skills = new[] { chemistry, biology, observation, communication, problemSolving }
+        },
+        new
+        {
+            Name = "Medical Laboratory Technologist",
+            Description = "Perform laboratory tests and assist in medical diagnosis.",
+            Interests = new[] { "Medical Laboratory Technology" },
+            Skills = new[] { biology, chemistry, labSkills, observation, problemSolving }
+        },
+        new
+        {
+            Name = "Physiotherapist",
+            Description = "Help patients improve movement and physical function.",
+            Interests = new[] { "Physiotherapy" },
+            Skills = new[] { anatomy, biology, patientCare, empathy, communication }
+        },
+        new
+        {
+            Name = "Radiology Technologist",
+            Description = "Assist with medical imaging and diagnostic procedures.",
+            Interests = new[] { "Radiology & Medical Imaging" },
+            Skills = new[] { anatomy, biology, observation, labSkills, patientCare }
+        },
+        new
+        {
+            Name = "Public Health Professional",
+            Description = "Support community health, awareness and disease prevention.",
+            Interests = new[] { "Public Health" },
+            Skills = new[] { biology, communication, problemSolving, observation, empathy }
+        },
+        new
+        {
+            Name = "Dentist",
+            Description = "Provide oral healthcare and dental treatment after the required professional education.",
+            Interests = new[] { "Dentistry" },
+            Skills = new[] { biology, chemistry, anatomy, patientCare, observation }
         }
+
     };
 
     // Calculate career matching percentage
@@ -584,7 +735,14 @@ var skillRatings = new[]
     new { name = "HTML / CSS", score = html },
     new { name = "JavaScript", score = javascript },
     new { name = "Communication", score = communication },
-    new { name = "Problem Solving", score = problemSolving }
+    new { name = "Problem Solving", score = problemSolving },
+    new { name = "Biology", score = biology },
+new { name = "Chemistry", score = chemistry },
+new { name = "Human Anatomy", score = anatomy },
+new { name = "Patient Care", score = patientCare },
+new { name = "Empathy", score = empathy },
+new { name = "Observation", score = observation },
+new { name = "Laboratory Skills", score = labSkills }
 };
 
 var strongSkills = skillRatings
@@ -710,7 +868,9 @@ public record RegisterRequest(string Name, string Email, string Password);
 
 public record LoginRequest(string Email, string Password);
 
-public record SkillRequest(
+
+
+   public record SkillRequest(
     string Email,
     int Python,
     int Csharp,
@@ -718,8 +878,16 @@ public record SkillRequest(
     int Html,
     int Javascript,
     int Communication,
-    int ProblemSolving
+    int ProblemSolving,
+    int Biology,
+    int Chemistry,
+    int Anatomy,
+    int PatientCare,
+    int Empathy,
+    int Observation,
+    int LabSkills
 );
+
 public record InterestRequest(
     string Email,
     string[]? Interests

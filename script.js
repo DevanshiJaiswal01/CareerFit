@@ -230,6 +230,29 @@ const communication =
 const problemSolving =
     Number(localStorage.getItem("problemSolving")) || 0;
 
+    // Get Healthcare Skills
+
+const biology =
+    Number(localStorage.getItem("biology")) || 0;
+
+const chemistry =
+    Number(localStorage.getItem("chemistry")) || 0;
+
+const anatomy =
+    Number(localStorage.getItem("anatomy")) || 0;
+
+const patientCare =
+    Number(localStorage.getItem("patientCare")) || 0;
+
+const empathy =
+    Number(localStorage.getItem("empathy")) || 0;
+
+const observation =
+    Number(localStorage.getItem("observation")) || 0;
+
+const labSkills =
+    Number(localStorage.getItem("labSkills")) || 0;
+
 
 // Get interests
 
@@ -419,10 +442,37 @@ const skills = [
     },
 
     {
-        name: "Problem Solving",
-        value: problemSolving
-    }
-
+    name: "Problem Solving",
+    value: problemSolving
+},
+{
+    name: "Biology",
+    value: biology
+},
+{
+    name: "Chemistry",
+    value: chemistry
+},
+{
+    name: "Human Anatomy",
+    value: anatomy
+},
+{
+    name: "Patient Care",
+    value: patientCare
+},
+{
+    name: "Empathy",
+    value: empathy
+},
+{
+    name: "Observation",
+    value: observation
+},
+{
+    name: "Laboratory Skills",
+    value: labSkills
+}
 ];
 
 
@@ -438,6 +488,7 @@ const weakSkills =
     );
 
 
+
 const strongContainer =
     document.getElementById("strongSkills");
 
@@ -446,28 +497,19 @@ const weakContainer =
     document.getElementById("weakSkills");
 
 
-strongContainer.innerHTML =
-    strongSkills.length > 0
-    ? strongSkills.map(
-        skill =>
-            `<span class="skill-tag">
-                ✓ ${skill.name}
-            </span>`
+// Display strong skills
+strongContainer.innerHTML = strongSkills.length > 0
+    ? strongSkills.map(skill =>
+        `<span class="skill-tag">✓ ${skill.name}</span>`
       ).join("")
-    : "<p>No strong skills found yet.";
+    : "<p>No strong skills found yet.</p>";
 
-
-weakContainer.innerHTML =
-    weakSkills.length > 0
-    ? weakSkills.map(
-        skill =>
-            `<span class="weak-tag">
-                ⚠ ${skill.name}
-            </span>`
+// Display weak skills
+weakContainer.innerHTML = weakSkills.length > 0
+    ? weakSkills.map(skill =>
+        `<span class="weak-tag">⚠ ${skill.name}</span>`
       ).join("")
-    : "<p>Great! Your skills are well balanced.";
-
-
+    : "<p>Great! Your skills are well balanced.</p>";
 /*
    Display interests
 */
@@ -545,21 +587,22 @@ if (!emailPattern.test(email)) {
         message.textContent = "Creating your account...";
 
         try {
-
-            const response = await fetch(
-               `${API_BASE_URL}/api/auth/register`
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        name: name,
-                        email: email,
-                        password: password
-                    })
-                }
-            );
+const response = await fetch(
+    `${API_BASE_URL}/api/auth/register`,
+    {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: name,
+            email: email,
+            password: password
+        })
+    }
+);
+            
+            
 
             const result = await response.json();
            // alert("Database saved email: " + result.savedEmail);
@@ -626,17 +669,18 @@ message.textContent = "Checking login details...";
         try {
 
             const response = await fetch(
-               ${API_BASE_URL}/api/auth/login
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        email: email,
-                        password: password
-                    })
-                }
-            );
+    `${API_BASE_URL}/api/auth/login`,
+    {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            email: email,
+            password: password
+        })
+    }
+);
 
             if (response.status === 401) {
                 message.style.color = "red";
@@ -721,14 +765,23 @@ Object.assign(message.style, {
             html: Number(document.getElementById("html").value),
             javascript: Number(document.getElementById("javascript").value),
             communication: Number(document.getElementById("communication").value),
-            problemSolving: Number(document.getElementById("problemSolving").value)
+            problemSolving: Number(document.getElementById("problemSolving").value),
+            biology: Number(document.getElementById("biology").value),
+chemistry: Number(document.getElementById("chemistry").value),
+anatomy: Number(document.getElementById("anatomy").value),
+patientCare: Number(document.getElementById("patientCare").value),
+empathy: Number(document.getElementById("empathy").value),
+observation: Number(document.getElementById("observation").value),
+labSkills: Number(document.getElementById("labSkills").value)
         };
+
 //console.log("Email sent with skills:", skills.email);
+console.log("SKILLS BEING SENT TO API:", skills);
         message.textContent = "Saving your skills...";
 
         try {
             const response = await fetch(
-                `${API_BASE_URL}/api/skills`
+                `${API_BASE_URL}/api/skills`,
                 {
                     method: "POST",
                     headers: {

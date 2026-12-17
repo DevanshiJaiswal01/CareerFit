@@ -236,6 +236,9 @@ if (interestForm) {
                 "Interests saved successfully!",
                 "green"
             );
+            setTimeout(() => {
+    if (message) message.textContent = "";
+}, 3000);
 
         } catch (error) {
 
@@ -409,21 +412,16 @@ document.addEventListener("DOMContentLoaded", function () {
      //alert("Email used for Skills: " + email);
      
         const message = document.getElementById("skillMessage");
-
-        document.body.appendChild(message);
+        console.log("Skill message element:", message);
 
 Object.assign(message.style, {
     display: "block",
     visibility: "visible",
     opacity: "1",
-    position: "fixed",
-    bottom: "20px",
-    left: "50%",
-    transform: "translateX(-50%)",
-    zIndex: "999999",
-    background: "white",
-    padding: "12px 20px",
-    borderRadius: "8px"
+    position: "static",
+    background: "transparent",
+    padding: "12px",
+    textAlign: "center"
 });
         if (!email) {
             message.textContent = "Please login again before saving your skills.";
@@ -431,16 +429,26 @@ Object.assign(message.style, {
             return;
         }
 
-        const skills = {
-            email: email,
-            python: Number(document.getElementById("python").value),
-            csharp: Number(document.getElementById("csharp").value),
-            sql: Number(document.getElementById("sql").value),
-            html: Number(document.getElementById("html").value),
-            javascript: Number(document.getElementById("javascript").value),
-            communication: Number(document.getElementById("communication").value),
-            problemSolving: Number(document.getElementById("problemSolving").value)
-        };
+     
+const skills = {
+    email: email,
+    python: Number(document.getElementById("python").value),
+    csharp: Number(document.getElementById("csharp").value),
+    sql: Number(document.getElementById("sql").value),
+    html: Number(document.getElementById("html").value),
+    javascript: Number(document.getElementById("javascript").value),
+    communication: Number(document.getElementById("communication").value),
+    problemSolving: Number(document.getElementById("problemSolving").value),
+
+    biology: Number(document.getElementById("biology").value),
+    chemistry: Number(document.getElementById("chemistry").value),
+    anatomy: Number(document.getElementById("anatomy").value),
+    patientCare: Number(document.getElementById("patientCare").value),
+    empathy: Number(document.getElementById("empathy").value),
+    observation: Number(document.getElementById("observation").value),
+    labSkills: Number(document.getElementById("labSkills").value)
+};
+
 //console.log("Email sent with skills:", skills.email);
         message.textContent = "Saving your skills...";
 
@@ -469,6 +477,8 @@ message.style.display = "block";
 message.style.visibility = "visible";
 message.style.color = "green";
 message.textContent = "Skills saved successfully!";
+console.log("Success message displayed");
+console.log("Message visibility:", message.style.display);
 
 } catch (error) {
     message.style.display = "block";
@@ -808,7 +818,9 @@ async function loadCareerRecommendations() {
                 container.appendChild(span);
             });
         }
-
+console.log("ALL STRONG SKILLS:", result.strongSkills);
+console.log("ALL WEAK SKILLS:", result.weakSkills);
+console.log("ALL SKILL RATINGS:", result);
         showItems("strongSkills", result.strongSkills,
             "No strong skills found yet.");
 
@@ -887,5 +899,174 @@ if (logoutLink) {
         window.location.href = "/login.html";
 
     });
+
+}
+
+
+
+/* =====================================
+   CAREERFIT PROFILE PICTURE
+===================================== */
+
+function initializeProfilePhoto() {
+
+    const input = document.getElementById("profilePhotoInput");
+    const preview = document.getElementById("profilePhotoPreview");
+    const placeholder = document.getElementById("profilePhotoPlaceholder");
+    const message = document.getElementById("profilePhotoMessage");
+    const removeButton =
+        document.getElementById("removeProfilePhotoBtn");
+
+    if (!input || input.dataset.ready === "true") return;
+
+    input.dataset.ready = "true";
+
+    const email = localStorage.getItem("studentEmail") || "guest";
+    const storageKey = "careerFitProfilePhoto_" + email.toLowerCase();
+
+    function showPhoto(photo) {
+        preview.src = photo;
+        preview.hidden = false;
+        placeholder.hidden = true;
+    }
+
+    // Load previously saved picture
+    try {
+        const savedPhoto = localStorage.getItem(storageKey);
+
+        if (savedPhoto) {
+            showPhoto(savedPhoto);
+        }
+    } catch (error) {
+        message.textContent = "Unable to load saved picture.";
+    }
+
+    // Upload and preview picture
+    input.addEventListener("change", function () {
+
+        const file = input.files[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            message.textContent =
+                "Please choose a JPG, PNG or WebP image.";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            message.textContent =
+                "Please select an image smaller than 5 MB.";
+            input.value = "";
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function () {
+
+            const image = new Image();
+
+            image.onload = function () {
+
+                const maxSize = 500;
+
+                const scale = Math.min(
+                    1,
+                    maxSize / Math.max(image.width, image.height)
+                );
+
+                const canvas = document.createElement("canvas");
+
+                canvas.width = Math.round(image.width * scale);
+                canvas.height = Math.round(image.height * scale);
+
+                const context = canvas.getContext("2d");
+
+                context.fillStyle = "#ffffff";
+                context.fillRect(0, 0, canvas.width, canvas.height);
+
+                context.drawImage(
+                    image,
+                    0,
+                    0,
+                    canvas.width,
+                    canvas.height
+                );
+
+                const compressedPhoto =
+                    canvas.toDataURL("image/jpeg", 0.82);
+
+                try {
+
+                    localStorage.setItem(
+                        storageKey,
+                        compressedPhoto
+                    );
+
+                    showPhoto(compressedPhoto);
+
+                    message.textContent =
+                        "Profile picture saved successfully!";
+
+                    message.style.color = "green";
+
+                } catch (error) {
+
+                    message.textContent =
+                        "Storage is full. Remove an older picture and try again.";
+
+                    message.style.color = "red";
+                }
+            };
+
+            image.onerror = function () {
+                message.textContent = "Unable to read this image.";
+            };
+
+            image.src = reader.result;
+        };
+
+        reader.onerror = function () {
+            message.textContent = "Unable to upload this image.";
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+    // Remove picture
+    removeButton.addEventListener("click", function () {
+
+        localStorage.removeItem(storageKey);
+
+        preview.src = "";
+        preview.hidden = true;
+        placeholder.hidden = false;
+
+        input.value = "";
+
+        message.textContent = "Profile picture removed.";
+        message.style.color = "green";
+    });
+}
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeProfilePhoto,
+        { once: true }
+    );
+
+} else {
+
+    initializeProfilePhoto();
 
 }

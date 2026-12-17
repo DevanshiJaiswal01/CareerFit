@@ -55,48 +55,28 @@
 
         <h1>Start Assessment</h1>
 
-        <p class="skill-subtitle">
-            Add and update your skills to improve your career recommendations.
-        </p>
+    <form id="skillForm">
+
+        <details class="skill-dropdown" open>
+    <summary>💻 Technology & IT Skills</summary>
+    <p class="skill-subtitle">
+    Rate your knowledge and abilities in technology and computer-related fields.
+</p>
 
 
-        <form id="skillForm">
+<!-- Python -->
 
+<div class="skill-item">
+    <label for="python">Python</label>
 
-            <!-- Python -->
-
-            <div class="skill-item">
-
-                <label>
-                    Python
-                </label>
-
-                <select id="python">
-
-                    <option value="1">
-                        1 - Beginner
-                    </option>
-
-                    <option value="2">
-                        2 - Basic
-                    </option>
-
-                    <option value="3">
-                        3 - Intermediate
-                    </option>
-
-                    <option value="4">
-                        4 - Advanced
-                    </option>
-
-                    <option value="5">
-                        5 - Expert
-                    </option>
-
-                </select>
-
-            </div>
-
+    <select id="python" name="python">
+        <option value="1">1 - Beginner</option>
+        <option value="2">2 - Basic</option>
+        <option value="3">3 - Intermediate</option>
+        <option value="4">4 - Advanced</option>
+        <option value="5">5 - Expert</option>
+    </select>
+</div>
 
             <!-- C# -->
 
@@ -220,7 +200,6 @@
                     <option value="2">
                         2 - Basic
                     </option>
-
                     <option value="3">
                         3 - Intermediate
                     </option>
@@ -306,6 +285,103 @@
                 </select>
 
             </div>
+            </details>
+
+<details class="skill-dropdown">
+    <summary>🏥 Medical & Healthcare Skills</summary>
+
+<!-- MEDICAL & HEALTHCARE SKILLS -->
+<div class="medical-skill-section">
+<p class="skill-subtitle">
+    Rate your knowledge and abilities in medical and healthcare fields.
+</p>
+<!-- Biology -->
+<div class="skill-item">
+    <label>Biology</label>
+    <select id="biology">
+        <option value="1">1 - Beginner</option>
+        <option value="2">2 - Basic</option>
+        <option value="3">3 - Intermediate</option>
+        <option value="4">4 - Advanced</option>
+        <option value="5">5 - Expert</option>
+    </select>
+</div>
+
+<!-- Chemistry -->
+<div class="skill-item">
+    <label>Chemistry</label>
+    <select id="chemistry">
+        <option value="1">1 - Beginner</option>
+        <option value="2">2 - Basic</option>
+        <option value="3">3 - Intermediate</option>
+        <option value="4">4 - Advanced</option>
+        <option value="5">5 - Expert</option>
+    </select>
+</div>
+
+<!-- Human Anatomy -->
+<div class="skill-item">
+    <label>Human Anatomy & Physiology</label>
+    <select id="anatomy">
+        <option value="1">1 - Beginner</option>
+        <option value="2">2 - Basic</option>
+        <option value="3">3 - Intermediate</option>
+        <option value="4">4 - Advanced</option>
+        <option value="5">5 - Expert</option>
+    </select>
+</div>
+
+<!-- Patient Care -->
+<div class="skill-item">
+    <label>Patient Care</label>
+    <select id="patientCare">
+        <option value="1">1 - Beginner</option>
+        <option value="2">2 - Basic</option>
+        <option value="3">3 - Intermediate</option>
+        <option value="4">4 - Advanced</option>
+        <option value="5">5 - Expert</option>
+    </select>
+</div>
+
+<!-- Empathy -->
+<div class="skill-item">
+    <label>Empathy</label>
+    <select id="empathy">
+        <option value="1">1 - Beginner</option>
+        <option value="2">2 - Basic</option>
+        <option value="3">3 - Intermediate</option>
+        <option value="4">4 - Advanced</option>
+        <option value="5">5 - Expert</option>
+    </select>
+</div>
+
+<!-- Observation -->
+<div class="skill-item">
+    <label>Observation Skills</label>
+    <select id="observation">
+        <option value="1">1 - Beginner</option>
+        <option value="2">2 - Basic</option>
+        <option value="3">3 - Intermediate</option>
+        <option value="4">4 - Advanced</option>
+        <option value="5">5 - Expert</option>
+    </select>
+</div>
+
+<!-- Laboratory Skills -->
+<div class="skill-item">
+    <label>Laboratory Skills</label>
+    <select id="labSkills">
+        <option value="1">1 - Beginner</option>
+        <option value="2">2 - Basic</option>
+        <option value="3">3 - Intermediate</option>
+        <option value="4">4 - Advanced</option>
+        <option value="5">5 - Expert</option>
+    </select>
+</div>
+
+</div>
+</details>
+
 
 
             <button
